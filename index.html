@@ -23,7 +23,6 @@
 			background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
 		}
 
-		/* Dark overlay */
 		body::before {
 			content: "";
 			position: absolute;
@@ -81,44 +80,31 @@
 	</div>
 
 	<script>
-		// 1. Immediately check if a target date already exists in the browser
-    let savedDate = localStorage.getItem("floridaCountdown");
+		// Fixed departure date
+		const theDate = new Date(2026, 6, 25); // July 25, 2026
+		const endTime = theDate.getTime();
 
-    // 2. If it's the very first time (null), set it to 75 days from right now
-    if (!savedDate) {
-        const targetDate = new Date();
-        targetDate.setDate(targetDate.getDate() + 75);
-        
-        const targetTime = targetDate.getTime();
-        localStorage.setItem("floridaCountdown", targetTime);
-        savedDate = targetTime;
-    }
+		function updateCountdown() {
+			const now = new Date().getTime();
+			const distance = endTime - now;
 
-    // Convert string from localStorage to a number for math
-    const endTime = Number(savedDate);
+			if (distance <= 0) {
+				document.getElementById("countdown").innerHTML = "🏖️ WE'RE IN FLORIDA! 🏖️";
+				clearInterval(timer);
+				return;
+			}
 
-    function updateCountdown() {
-        const now = new Date().getTime();
-        const distance = endTime - now;
+			const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+			const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+			const minutes = Math.floor((distance / (1000 * 60)) % 60);
+			const seconds = Math.floor((distance / 1000) % 60);
 
-        if (distance <= 0) {
-            document.getElementById("countdown").innerHTML = "🏖️ WE'RE IN FLORIDA! 🏖️";
-            clearInterval(timer);
-            return;
-        }
+			document.getElementById("countdown").innerHTML =
+				`${days}d ${hours}h ${minutes}m ${seconds}s`;
+		}
 
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((distance / (1000 * 60)) % 60);
-        const seconds = Math.floor((distance / 1000) % 60);
-
-        document.getElementById("countdown").innerHTML =
-            `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    }
-
-    // Start the timer
-    const timer = setInterval(updateCountdown, 1000);
-    updateCountdown(); // Run immediately so it doesn't start blank
+		const timer = setInterval(updateCountdown, 1000);
+		updateCountdown();
 	</script>
 
 </body>
